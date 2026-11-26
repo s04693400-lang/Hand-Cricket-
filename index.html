@@ -3,324 +3,400 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VoloX Hand Cricket</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b0712;color:white;font-family:Arial,sans-serif;padding:16px}
-header{text-align:center;padding:15px}
-header h1{color:#c084fc;letter-spacing:4px}
-header p{color:#a78bfa}
-.card{background:#191224;border:1px solid #49305f;border-radius:16px;padding:17px;margin:13px 0}
-h3{color:#d8b4fe}
-input,select{width:100%;padding:14px;margin:8px 0;background:#0c0912;color:white;border:1px solid #7045a0;border-radius:9px}
-button{padding:13px;background:#843bd1;color:white;border:0;border-radius:9px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.4}
-.full{width:100%}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.num{font-size:20px;padding:15px 4px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.score{background:#28183a;padding:13px;border-radius:12px}
-.big{font-size:29px;color:#d8b4fe;font-weight:bold}
-.muted{color:#aaa;font-size:13px}
-.hidden{display:none!important}
-#message{color:#d8b4fe}
-ul{padding-left:20px;line-height:1.7}
-</style>
-</head>
-<body>
-<header>
-<h1>VOLOX</h1>
-<h2>🏏 HAND CRICKET</h2>
-<p>YOUR SCHOOL. YOUR TEAMS. YOUR RULES.</p>
-</header>
-
-<section id="home">
-<div class="card">
-<h3>👑 Create Match Room</h3>
-<p class="muted">You become the room administrator. Admin is separate from the teams.</p>
-<button class="full" onclick="createRoom()">CREATE ROOM</button>
-</div>
-
-<div class="card">
-<h3>🔑 Join Room</h3>
-<input id="code" placeholder="Enter room code">
-<select id="joinRole">
-<option value="player">Join as player (one of two controllers)</option>
-<option value="spectator">Join as spectator</option>
-</select>
-<button class="full" onclick="joinRoom()">JOIN SERVER</button>
-</div>
-</section>
-
-<section id="match" class="hidden">
-<div class="card">
-<div class="row">
-<div><b>ROOM CODE</b><h2 id="roomCode">------</h2></div>
-<div><b>YOUR ROLE</b><h3 id="role">Spectator</h3></div>
-</div>
-<button class="full" onclick="copyCode()">COPY ROOM CODE</button>
-<p id="message">Connecting...</p>
-</div>
-
-<div class="card">
-<h3>🏆 CSK vs RCB</h3>
-<div class="row">
-<div class="score">
-<b>🟡 CSK</b>
-<div class="big" id="cskScore">0/0</div>
-<span id="cskOvers" class="muted">0.0 overs</span>
-</div>
-<div class="score">
-<b>🔴 RCB</b>
-<div class="big" id="rcbScore">0/0</div>
-<span id="rcbOvers" class="muted">0.0 overs</span>
-</div>
-</div>
-<p id="innings">Waiting for match...</p>
-<p id="target"></p>
-<p id="lastBall" class="muted">No balls yet</p>
-</div>
-
-<div class="card">
-<h3>👥 Team squads</h3>
-<div class="row">
-<div><b>CSK — 15</b><ul id="cskList"></ul></div>
-<div><b>RCB — 15</b><ul id="rcbList"></ul></div>
-</div>
-</div>
-
-<div class="card">
-<h3>🎮 Match controls</h3>
-<p id="turnInfo">Waiting for players</p>
-<div class="grid" id="numbers"></div>
-<p id="pickInfo" class="muted"></p>
-</div>
-
-<div class="card">
-<h3>📋 Live Scorecard</h3>
-<div id="scorecard">No match started.</div>
-</div>
-
-<div class="card">
-<h3>👁️ Room members</h3>
-<div id="members">Loading...</div>
-</div>
-
-<div class="card" id="adminPanel">
-<h3>👑 Admin controls</h3>
-<button class="full" onclick="startMatch()">START MATCH</button>
-<br><br>
-<button class="full" onclick="nextInnings()">NEXT INNINGS</button>
-<br><br>
-<button class="full" onclick="endMatch()">END MATCH</button>
-</div>
-</section>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080610;color:white;
+ font-family:Arial,sans-serif;padding:18px
+}
+header{text-align:center;padding:20px}
+header h1{color:#b66aff;font-size:30px}
+header p{color:#aaa}
+.card{
+ background:#151020;border:1px solid #6730a0;
+ border-radius:16px;padding:18px;margin:16px 0
+}
+h2{color:#c28aff}
+button{
+ background:linear-gradient(120deg,#7025d9,#a12cff);
+ border:0;color:white;padding:13px 18px;
+ border-radius:10px;font-weight:bold;cursor:pointer;
+ margin:5px
+}
+input,select{
+ width:100%;padding:13px;margin:8px 0;
+ border-radius:9px;border:1px solid #7040a0;
+ background:#0d0915;color:white
+}
+.player{
+ padding:9px;border-bottom:1px solid #38264e;
+ display:flex;justify-content:space-between;gap:10px
+}
+.status{color:#48e99a}
+.small{font-size:13px;color:#aaa}
+.hidden{display:none}
+.whatsapp{background:#128c4a}
+.danger{background:#a22}
+#message{color:#ff9d9d}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💜 VoloX Hand Cricket</h1>
+<p>CSK 🟡 VS RCB 🔴</p>
+<p>Private School Cricket Arena</p>
+</header>
+
+<div class="card" id="login">
+<h2>Welcome to VoloX</h2>
+<input id="displayName" placeholder="Enter your name">
+<select id="team">
+<option value="CSK">CSK</option>
+<option value="RCB">RCB</option>
+</select>
+<button onclick="createRoom()">Create Match Room</button>
+<hr>
+<input id="joinCode" placeholder="Enter daily room code">
+<button onclick="joinRoom()">Join Match Room</button>
+<p id="message"></p>
+</div>
+
+<div class="card hidden" id="room">
+<h2>🏏 Match Room</h2>
+<p>Room code: <strong id="roomCode"></strong></p>
+<p>Player: <span id="myName"></span></p>
+<p>Team: <span id="myTeam"></span></p>
+<p>Online players: <strong id="onlineCount">0</strong></p>
+
+<button onclick="openWhatsAppGroup()" class="whatsapp">
+📞 WhatsApp Group / Call
+</button>
+
+<p class="small">
+Opens your existing WhatsApp group. Members start or join calls inside WhatsApp.
+</p>
+
+<div id="adminPanel" class="hidden">
+<hr>
+<h2>👑 Admin Panel</h2>
+<p>Manage registered player phone numbers.</p>
+<input id="phonePlayer" placeholder="Player name">
+<input id="phoneNumber" placeholder="Phone number">
+<button onclick="savePhone()">Save Phone Number</button>
+<div id="phoneList"></div>
+<hr>
+<button onclick="startMatch()">Start Match</button>
+<button onclick="endMatch()" class="danger">End Match</button>
+</div>
+
+<h2>🟡 CSK Squad</h2>
+<div id="cskList"></div>
+
+<h2>🔴 RCB Squad</h2>
+<div id="rcbList"></div>
+
+<h2>👥 Room Members</h2>
+<div id="members"></div>
+
+<h2>🏆 Match Status</h2>
+<p id="matchStatus">Waiting for admin to start</p>
+
+<button onclick="leaveRoom()" class="danger">Leave Room</button>
+</div>
+
 <script>
-// 1. PASTE YOUR FIREBASE CONFIG HERE
 const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_PROJECT.firebaseapp.com",
- databaseURL: "YOUR_DATABASE_URL",
- projectId: "YOUR_PROJECT_ID",
- storageBucket: "YOUR_PROJECT.appspot.com",
- messagingSenderId: "YOUR_SENDER_ID",
- appId: "YOUR_APP_ID"
+ apiKey: "AIzaSyDdYtoyxxMeeRmJ-s846Wy72qNSJy7Hy-w",
+ authDomain: "volox-hand-cricket.firebaseapp.com",
+ databaseURL: "https://volox-hand-cricket-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "volox-hand-cricket",
+ storageBucket: "volox-hand-cricket.firebasestorage.app",
+ messagingSenderId: "281477759199",
+ appId: "1:281477759199:web:7e21343305e14ecce8296a",
+ measurementId: "G-Z992368T00"
 };
-
-const CSK = [
-"Aswath: Rohit Sharma, M. S. Dhoni, Raina, Rinku, Maxwell",
-"Rakshan: Virat, ABD, Gaikwad, Sanju Samson, Brevis",
-"Dhanavarshan: Rishabh Pant, Malinga, Sachin Tendulkar, Pat Cummins, Surya Kumar Yadav"
-];
-
-const RCB = [
-"Aksith: Gill, Abhishek Sharma, Rajat Patidar, Bhuvneshwar Kumar, Quinton de Kock",
-"Sri Hari Hara Sudhan: Ravindra Jadeja, Jasprit Bumrah, Arshdeep Singh, Babar Azam, Chris Gayle",
-"Sri Sakthi: Sai Sudarshan, KL Rahul, Hardik Pandya, Marco Jansen, Mitchell Starc"
-];
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
 
-let uid, roomId, roomRef, myRole, roomData, listening = false;
+const WHATSAPP_GROUP =
+"https://chat.whatsapp.com/FzI1vzbIefe4igOv4qwKM7?s=cl&p=a&iam=2";
 
-const $ = id => document.getElementById(id);
+const squads = {
+ CSK: {
+  Aswath: [
+   "Rohit Sharma","M. S. Dhoni","Raina","Rinku","Maxwell"
+  ],
+  Rakshan: [
+   "Virat","ABD","Gaikwad","Sanju Samson","Brevis"
+  ],
+  Dhanavarshan: [
+   "Rishabh Pant","Malinga","Sachin Tendulkar",
+   "Pat Cummins","Surya Kumar Yadav"
+  ]
+ },
+ RCB: {
+  Aksith: [
+   "Gill","Abhishek Sharma","Rajat Patidar",
+   "Bhuvneshwar Kumar","Quinton de Kock"
+  ],
+  "Sri Hari Hara Sudhan": [
+   "Ravindra Jadeja","Jasprit Bumrah","Arshdeep Singh",
+   "Babar Azam","Chris Gayle"
+  ],
+  "Sri Sakthi": [
+   "Sai Sudarshan","KL Rahul","Hardik Pandya",
+   "Marco Jansen","Mitchell Starc"
+  ]
+ }
+};
 
-auth.signInAnonymously().then(user => {
- uid = user.user.uid;
- $("message").textContent = "Connected. Create or join a room.";
-}).catch(e => alert("Firebase login error: " + e.message));
+let currentUser = null;
+let currentRoom = null;
+let roomRef = null;
+let roomListener = null;
+let isAdmin = false;
 
 function dailyCode(){
  const d = new Date();
- const date = d.getFullYear().toString().slice(-2)+
- String(d.getMonth()+1).padStart(2,"0")+
- String(d.getDate()).padStart(2,"0");
- return "VX"+date+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+ const date = d.getFullYear().toString() +
+  String(d.getMonth()+1).padStart(2,"0") +
+  String(d.getDate()).padStart(2,"0");
+ const random = Math.random().toString(36).substring(2,7).toUpperCase();
+ return "VX" + date + random;
+}
+
+function todayKey(){
+ const d = new Date();
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function showMessage(t){
+ document.getElementById("message").textContent=t;
 }
 
 async function createRoom(){
- if(!uid) return alert("Wait for Firebase connection.");
- roomId = dailyCode();
- roomRef = db.ref("rooms/"+roomId);
- const room = {
-  code:roomId, admin:uid, status:"waiting",
-  createdAt:Date.now(), dateKey:new Date().toISOString().slice(0,10),
-  players:{}, spectators:{},
-  game:{
-   innings:1, batting:"CSK", cskRuns:0, cskWickets:0,
-   rcbRuns:0, rcbWickets:0, balls:0, maxBalls:60,
-   target:0, picks:{}, lastBall:"", history:[], lastResolved:0
-  }
- };
- await roomRef.set(room);
- myRole="admin";
- openMatch();
+ const name=document.getElementById("displayName").value.trim();
+ const team=document.getElementById("team").value;
+
+ if(!name){showMessage("Enter your name first.");return;}
+
+ try{
+  await auth.signInAnonymously();
+  currentUser=auth.currentUser;
+
+  const code=dailyCode();
+  const ref=db.ref("rooms/"+code);
+
+  await ref.set({
+   code:code,
+   date:todayKey(),
+   admin:currentUser.uid,
+   status:"waiting",
+   createdAt:firebase.database.ServerValue.TIMESTAMP,
+   members:{
+    [currentUser.uid]:{
+     name:name,
+     team:team,
+     online:true,
+     joinedAt:firebase.database.ServerValue.TIMESTAMP
+    }
+   }
+  });
+
+  enterRoom(code,name,team,true);
+ }catch(e){
+  showMessage("Could not create room: "+e.message);
+ }
 }
 
 async function joinRoom(){
- if(!uid) return alert("Wait for Firebase connection.");
- const code=$("code").value.trim().toUpperCase();
- if(!code) return alert("Enter room code.");
- const ref=db.ref("rooms/"+code);
- const snap=await ref.get();
- if(!snap.exists()) return alert("Room not found. Check the code.");
- roomId=code; roomRef=ref;
- const room=snap.val();
- if(room.dateKey!==new Date().toISOString().slice(0,10))
-  return alert("This room code has expired. Daily codes change every day.");
+ const name=document.getElementById("displayName").value.trim();
+ const code=document.getElementById("joinCode").value.trim().toUpperCase();
+ const team=document.getElementById("team").value;
 
- const role=$("joinRole").value;
- if(role==="spectator"){
-  await ref.child("spectators/"+uid).set({name:"Spectator",joinedAt:Date.now()});
-  myRole="spectator";
- }else{
-  if(room.players && Object.keys(room.players).length>=2)
-   return alert("Both player positions are filled. Join as spectator.");
-  const slot=!room.players?.player1?"player1":"player2";
-  await ref.child("players/"+slot).set({uid,name:slot==="player1"?"CSK Player":"RCB Player"});
-  myRole=slot;
+ if(!name||!code){showMessage("Enter your name and room code.");return;}
+
+ try{
+  await auth.signInAnonymously();
+  currentUser=auth.currentUser;
+
+  const ref=db.ref("rooms/"+code);
+  const snap=await ref.once("value");
+
+  if(!snap.exists()){showMessage("Room not found.");return;}
+
+  const data=snap.val();
+
+  if(data.date!==todayKey()){
+   showMessage("This room code has expired.");
+   return;
+  }
+
+  await ref.child("members/"+currentUser.uid).set({
+   name:name,
+   team:team,
+   online:true,
+   joinedAt:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  enterRoom(code,name,team,data.admin===currentUser.uid);
+ }catch(e){
+  showMessage("Could not join: "+e.message);
  }
- openMatch();
 }
 
-function openMatch(){
- $("home").classList.add("hidden");
- $("match").classList.remove("hidden");
- $("roomCode").textContent=roomId;
- $("role").textContent=myRole.toUpperCase();
- $("adminPanel").classList.toggle("hidden",myRole!=="admin");
- $("cskList").innerHTML=CSK.map(g=>"<li>"+g+"</li>").join("");
- $("rcbList").innerHTML=RCB.map(g=>"<li>"+g+"</li>").join("");
- if(!listening){
-  listening=true;
-  roomRef.on("value",snap=>{
-   if(!snap.exists()) return;
-   roomData=snap.val();
-   render();
+function enterRoom(code,name,team,admin){
+ currentRoom=code;
+ isAdmin=admin;
+ roomRef=db.ref("rooms/"+code);
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("room").classList.remove("hidden");
+ document.getElementById("roomCode").textContent=code;
+ document.getElementById("myName").textContent=name;
+ document.getElementById("myTeam").textContent=team;
+
+ document.getElementById("adminPanel").classList.toggle("hidden",!admin);
+
+ const memberRef=roomRef.child("members/"+currentUser.uid);
+ memberRef.child("online").set(true);
+ memberRef.child("online").onDisconnect().update({online:false});
+
+ roomListener=snapshot=>{
+  const data=snapshot.val();
+  if(!data)return;
+
+  renderMembers(data.members||{});
+  document.getElementById("matchStatus").textContent=
+   data.status==="started"?"🟢 Match Started":
+   data.status==="ended"?"🔴 Match Ended":
+   "Waiting for admin to start";
+
+  if(isAdmin)renderPhones(data.phones||{});
+ };
+
+ roomRef.on("value",roomListener);
+ renderSquads();
+}
+
+function renderMembers(members){
+ const box=document.getElementById("members");
+ box.innerHTML="";
+ let count=0;
+
+ Object.values(members).forEach(p=>{
+  if(p.online)count++;
+  const div=document.createElement("div");
+  div.className="player";
+  const left=document.createElement("span");
+  left.textContent=p.name+" ("+p.team+")";
+  const right=document.createElement("span");
+  right.textContent=p.online?"🟢 Online":"⚫ Offline";
+  box.append(left,right);
+  box.appendChild(div);
+ });
+
+ document.getElementById("onlineCount").textContent=count;
+}
+
+function renderSquads(){
+ for(const team of ["CSK","RCB"]){
+  const box=document.getElementById(team==="CSK"?"cskList":"rcbList");
+  box.innerHTML="";
+  Object.entries(squads[team]).forEach(([group,players])=>{
+   const heading=document.createElement("h3");
+   heading.textContent=group;
+   box.appendChild(heading);
+   players.forEach(player=>{
+    const div=document.createElement("div");
+    div.className="player";
+    div.textContent=player;
+    box.appendChild(div);
+   });
   });
  }
 }
 
-function render(){
- const g=roomData.game;
- $("cskScore").textContent=g.cskRuns+"/"+g.cskWickets;
- $("rcbScore").textContent=g.rcbRuns+"/"+g.rcbWickets;
- $("cskOvers").textContent=Math.floor(g.balls/6)+"."+(g.balls%6)+" overs";
- $("rcbOvers").textContent=Math.floor(g.balls/6)+"."+(g.balls%6)+" overs";
- $("innings").textContent="Innings "+g.innings+" — "+g.batting+" batting";
- $("target").textContent=g.target?"Target: "+g.target:"";
- $("lastBall").textContent=g.lastBall||"No balls yet";
- $("members").textContent=
- "Admin: "+roomData.admin+
- " | Players: "+Object.keys(roomData.players||{}).length+
- " | Spectators: "+Object.keys(roomData.spectators||{}).length;
- $("turnInfo").textContent=roomData.status==="live"?
- "Both active players choose a number from 1 to 10.":"Match is not live.";
- $("scorecard").innerHTML=(g.history||[]).slice(-20).map(x=>
- "<p>"+x.ball+" — "+x.text+"</p>").join("")||"No balls played.";
- $("numbers").innerHTML="";
- for(let i=1;i<=10;i++){
-  const b=document.createElement("button");
-  b.className="num"; b.textContent=i;
-  b.disabled=roomData.status!=="live"||
-   !["player1","player2"].includes(myRole)||
-   !!g.picks?.[myRole];
-  b.onclick=()=>pick(i);
-  $("numbers").appendChild(b);
- }
- $("pickInfo").textContent=g.picks?.[myRole]?"Your number submitted. Waiting for opponent.":"";
+async function savePhone(){
+ if(!isAdmin)return;
+
+ const name=document.getElementById("phonePlayer").value.trim();
+ const number=document.getElementById("phoneNumber").value.trim();
+
+ if(!name||!number)return alert("Enter player name and phone number.");
+
+ await roomRef.child("phones/"+encodeURIComponent(name)).set({
+  name:name,
+  number:number
+ });
+
+ document.getElementById("phonePlayer").value="";
+ document.getElementById("phoneNumber").value="";
+}
+
+function renderPhones(phones){
+ const box=document.getElementById("phoneList");
+ box.innerHTML="";
+
+ Object.entries(phones).forEach(([key,p])=>{
+  const div=document.createElement("div");
+  div.className="player";
+
+  const label=document.createElement("span");
+  label.textContent=p.name+" : "+p.number;
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.onclick=()=>roomRef.child("phones/"+key).remove();
+
+  div.append(label,del);
+  box.appendChild(div);
+ });
 }
 
 async function startMatch(){
- if(myRole!=="admin") return;
- await roomRef.child("status").set("live");
- $("message").textContent="Match started!";
-}
+ if(!isAdmin)return;
 
-async function pick(n){
- if(!["player1","player2"].includes(myRole)) return;
- const snap=await roomRef.child("game").get();
- const g=snap.val();
- if(g.picks?.[myRole]) return;
- await roomRef.child("game/picks/"+myRole).set(n);
- await resolveBall();
-}
+ const snap=await roomRef.child("members").once("value");
+ const members=snap.val()||{};
+ const online=Object.values(members).filter(p=>p.online);
 
-async function resolveBall(){
- const ref=roomRef.child("game");
- await ref.transaction(g=>{
-  if(!g || !g.picks?.player1 || !g.picks?.player2) return;
-  if(g.lastResolved===g.balls) return;
-  const a=g.picks.player1, b=g.picks.player2;
-  const battingNumber=g.batting==="CSK"?a:b;
-  const bowlingNumber=g.batting==="CSK"?b:a;
-  const ball=g.balls+1;
-  let text;
-  if(battingNumber===bowlingNumber){
-   if(g.batting==="CSK")g.cskWickets++;
-   else g.rcbWickets++;
-   text="WICKET! Both chose "+battingNumber;
-  }else{
-   if(g.batting==="CSK")g.cskRuns+=battingNumber;
-   else g.rcbRuns+=battingNumber;
-   text=battingNumber+" runs";
-  }
-  g.balls++;
-  g.lastBall=text;
-  g.history=g.history||[];
-  g.history.push({ball:Math.floor((g.balls-1)/6)+"."+(g.balls-1)%6,text});
-  g.lastResolved=ball;
-  g.picks={};
-  return g;
- });
-}
+ if(online.length<2){
+  alert("At least two players must be online.");
+  return;
+ }
 
-async function nextInnings(){
- if(myRole!=="admin")return;
- await roomRef.child("game").transaction(g=>{
-  if(!g||g.innings!==1)return;
-  g.target=g.cskRuns+1;
-  g.innings=2;g.batting="RCB";g.balls=0;g.picks={};
-  return g;
- });
+ await roomRef.update({status:"started"});
 }
 
 async function endMatch(){
- if(myRole==="admin") await roomRef.child("status").set("finished");
+ if(!isAdmin)return;
+ await roomRef.update({status:"ended"});
 }
 
-function copyCode(){
- navigator.clipboard.writeText(roomId);
- alert("Room code copied: "+roomId);
+function openWhatsAppGroup(){
+ window.open(WHATSAPP_GROUP,"_blank","noopener,noreferrer");
+}
+
+async function leaveRoom(){
+ if(roomRef&&currentUser){
+  await roomRef.child("members/"+currentUser.uid+"/online").set(false);
+  roomRef.off("value",roomListener);
+ }
+ location.reload();
 }
 </script>
 </body>
 </html>
+
