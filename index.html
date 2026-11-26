@@ -1,9 +1,9 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VoloX Hand Cricket</title>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -13,107 +13,195 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#080610;color:white;
- font-family:Arial,sans-serif;padding:18px
+ margin:0;padding:16px;background:#080610;color:white;
+ font-family:Arial,sans-serif
 }
-header{text-align:center;padding:20px}
-header h1{color:#b66aff;font-size:30px}
-header p{color:#aaa}
+header{text-align:center;padding:15px}
+header h1{color:#b66aff;font-size:29px}
 .card{
  background:#151020;border:1px solid #6730a0;
- border-radius:16px;padding:18px;margin:16px 0
+ border-radius:16px;padding:17px;margin:15px 0
 }
 h2{color:#c28aff}
+h3{color:#d4adff}
 button{
  background:linear-gradient(120deg,#7025d9,#a12cff);
- border:0;color:white;padding:13px 18px;
- border-radius:10px;font-weight:bold;cursor:pointer;
- margin:5px
+ color:white;border:0;border-radius:10px;
+ padding:12px 16px;font-weight:bold;
+ margin:4px;cursor:pointer
 }
+button:disabled{opacity:.35;cursor:not-allowed}
 input,select{
- width:100%;padding:13px;margin:8px 0;
+ width:100%;padding:12px;margin:7px 0;
  border-radius:9px;border:1px solid #7040a0;
  background:#0d0915;color:white
 }
-.player{
- padding:9px;border-bottom:1px solid #38264e;
- display:flex;justify-content:space-between;gap:10px
-}
-.status{color:#48e99a}
-.small{font-size:13px;color:#aaa}
 .hidden{display:none}
+.player{
+ padding:10px;border-bottom:1px solid #38264e;
+ display:flex;justify-content:space-between;gap:8px
+}
+.small{font-size:13px;color:#aaa}
+.status{color:#48e99a}
 .whatsapp{background:#128c4a}
 .danger{background:#a22}
-#message{color:#ff9d9d}
+.score{
+ text-align:center;font-size:36px;
+ color:#d6a0ff;font-weight:bold
+}
+.overs{text-align:center;color:#aaa}
+.numbers{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:8px;margin-top:15px
+}
+.numbers button{
+ font-size:21px;padding:17px 5px;
+ min-height:60px
+}
+.number-info{
+ text-align:center;color:#c9a0ff;
+ margin:12px 0
+}
+.team-tag{color:#c28aff}
+#message{color:#ff9999}
+#lastBall{
+ text-align:center;background:#241532;
+ padding:12px;border-radius:10px
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>💜 VoloX Hand Cricket</h1>
-<p>CSK 🟡 VS RCB 🔴</p>
-<p>Private School Cricket Arena</p>
+ <h1>💜 VoloX Hand Cricket</h1>
+ <p>CSK 🟡 VS RCB 🔴</p>
+ <p class="small">PRIVATE SCHOOL CRICKET ARENA</p>
 </header>
 
+<!-- LOGIN -->
 <div class="card" id="login">
-<h2>Welcome to VoloX</h2>
-<input id="displayName" placeholder="Enter your name">
-<select id="team">
-<option value="CSK">CSK</option>
-<option value="RCB">RCB</option>
-</select>
-<button onclick="createRoom()">Create Match Room</button>
-<hr>
-<input id="joinCode" placeholder="Enter daily room code">
-<button onclick="joinRoom()">Join Match Room</button>
-<p id="message"></p>
+ <h2>🏏 Enter VoloX</h2>
+
+ <input id="displayName" placeholder="Your name">
+
+ <select id="team">
+  <option value="CSK">CSK</option>
+  <option value="RCB">RCB</option>
+ </select>
+
+ <select id="role">
+  <option value="player">Player</option>
+  <option value="spectator">Spectator</option>
+ </select>
+
+ <button onclick="createRoom()">Create Match Room</button>
+
+ <hr>
+
+ <input id="joinCode" placeholder="Enter room code">
+ <button onclick="joinRoom()">Join Match Room</button>
+
+ <p id="message"></p>
 </div>
 
-<div class="card hidden" id="room">
-<h2>🏏 Match Room</h2>
-<p>Room code: <strong id="roomCode"></strong></p>
-<p>Player: <span id="myName"></span></p>
-<p>Team: <span id="myTeam"></span></p>
-<p>Online players: <strong id="onlineCount">0</strong></p>
+<!-- MATCH ROOM -->
+<div class="hidden" id="room">
 
-<button onclick="openWhatsAppGroup()" class="whatsapp">
-📞 WhatsApp Group / Call
-</button>
+ <div class="card">
+  <h2>🏟️ Match Room</h2>
+  <p>Room code: <b id="roomCode"></b></p>
+  <p>Name: <span id="myName"></span></p>
+  <p>Team: <span id="myTeam"></span></p>
+  <p>Online: <b id="onlineCount">0</b></p>
 
-<p class="small">
-Opens your existing WhatsApp group. Members start or join calls inside WhatsApp.
-</p>
+  <button class="whatsapp" onclick="openWhatsApp()">
+   📞 WhatsApp Group Call
+  </button>
+  <p class="small">Opens your WhatsApp group. Start or join the call there.</p>
+ </div>
 
-<div id="adminPanel" class="hidden">
-<hr>
-<h2>👑 Admin Panel</h2>
-<p>Manage registered player phone numbers.</p>
-<input id="phonePlayer" placeholder="Player name">
-<input id="phoneNumber" placeholder="Phone number">
-<button onclick="savePhone()">Save Phone Number</button>
-<div id="phoneList"></div>
-<hr>
-<button onclick="startMatch()">Start Match</button>
-<button onclick="endMatch()" class="danger">End Match</button>
-</div>
+ <!-- LIVE SCORE -->
+ <div class="card">
+  <h2>🏆 LIVE SCORECARD</h2>
+  <div class="score" id="score">0 / 0</div>
+  <div class="overs" id="overs">0.0 overs</div>
+  <p class="number-info" id="inningsInfo">Waiting for match...</p>
+  <div id="lastBall">Waiting for the first ball</div>
+  <p id="targetInfo" class="number-info"></p>
+  <p id="gameMessage" class="number-info"></p>
+ </div>
 
-<h2>🟡 CSK Squad</h2>
-<div id="cskList"></div>
+ <!-- GAME -->
+ <div class="card">
+  <h2>🎮 PLAY THE BALL</h2>
+  <p id="battingInfo">Batting player: Not selected</p>
+  <p id="bowlingInfo">Bowling player: Not selected</p>
 
-<h2>🔴 RCB Squad</h2>
-<div id="rcbList"></div>
+  <div class="number-info" id="turnMessage">
+   Waiting for admin to start the match.
+  </div>
 
-<h2>👥 Room Members</h2>
-<div id="members"></div>
+  <div class="numbers" id="numberButtons">
+   <button onclick="pickNumber(1)">1</button>
+   <button onclick="pickNumber(2)">2</button>
+   <button onclick="pickNumber(3)">3</button>
+   <button onclick="pickNumber(4)">4</button>
+   <button onclick="pickNumber(5)">5</button>
+   <button onclick="pickNumber(6)">6</button>
+   <button onclick="pickNumber(7)">7</button>
+   <button onclick="pickNumber(8)">8</button>
+   <button onclick="pickNumber(9)">9</button>
+   <button onclick="pickNumber(10)">10</button>
+  </div>
 
-<h2>🏆 Match Status</h2>
-<p id="matchStatus">Waiting for admin to start</p>
+  <p class="small" style="text-align:center">
+   Both active players choose one number. Same number = wicket.
+  </p>
+ </div>
 
-<button onclick="leaveRoom()" class="danger">Leave Room</button>
+ <!-- MEMBERS -->
+ <div class="card">
+  <h2>👥 Room Members</h2>
+  <div id="members"></div>
+ </div>
+
+ <!-- SQUADS -->
+ <div class="card">
+  <h2>🟡 CSK Squad</h2>
+  <div id="cskList"></div>
+  <h2>🔴 RCB Squad</h2>
+  <div id="rcbList"></div>
+ </div>
+
+ <!-- ADMIN -->
+ <div class="card hidden" id="adminPanel">
+  <h2>👑 ADMIN CONTROL</h2>
+
+  <p>Select batting player</p>
+  <select id="battingSelect"></select>
+
+  <p>Select bowling player</p>
+  <select id="bowlingSelect"></select>
+
+  <p>Overs per innings</p>
+  <input id="oversLimit" type="number" min="1" max="50" value="5">
+
+  <button onclick="startMatch()">🚀 Start Match</button>
+  <button class="danger" onclick="endMatch()">End Match</button>
+
+  <hr>
+  <h3>Registered members</h3>
+  <p class="small">All registered players must be online before starting.</p>
+  <div id="adminMembers"></div>
+ </div>
+
+ <button class="danger" onclick="leaveRoom()">Leave Room</button>
 </div>
 
 <script>
+/* FIREBASE CONFIG */
+
 const firebaseConfig = {
  apiKey: "AIzaSyDdYtoyxxMeeRmJ-s846Wy72qNSJy7Hy-w",
  authDomain: "volox-hand-cricket.firebaseapp.com",
@@ -126,135 +214,195 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
+
+const auth=firebase.auth();
+const db=firebase.database();
 
 const WHATSAPP_GROUP =
 "https://chat.whatsapp.com/FzI1vzbIefe4igOv4qwKM7?s=cl&p=a&iam=2";
 
-const squads = {
- CSK: {
-  Aswath: [
+/* SQUADS */
+
+const squads={
+ CSK:{
+  Aswath:[
    "Rohit Sharma","M. S. Dhoni","Raina","Rinku","Maxwell"
   ],
-  Rakshan: [
+  Rakshan:[
    "Virat","ABD","Gaikwad","Sanju Samson","Brevis"
   ],
-  Dhanavarshan: [
+  Dhanavarshan:[
    "Rishabh Pant","Malinga","Sachin Tendulkar",
    "Pat Cummins","Surya Kumar Yadav"
   ]
  },
- RCB: {
-  Aksith: [
+ RCB:{
+  Aksith:[
    "Gill","Abhishek Sharma","Rajat Patidar",
    "Bhuvneshwar Kumar","Quinton de Kock"
   ],
-  "Sri Hari Hara Sudhan": [
+  "Sri Hari Hara Sudhan":[
    "Ravindra Jadeja","Jasprit Bumrah","Arshdeep Singh",
    "Babar Azam","Chris Gayle"
   ],
-  "Sri Sakthi": [
+  "Sri Sakthi":[
    "Sai Sudarshan","KL Rahul","Hardik Pandya",
    "Marco Jansen","Mitchell Starc"
   ]
  }
 };
 
-let currentUser = null;
-let currentRoom = null;
-let roomRef = null;
-let roomListener = null;
-let isAdmin = false;
+/* VARIABLES */
 
-function dailyCode(){
- const d = new Date();
- const date = d.getFullYear().toString() +
-  String(d.getMonth()+1).padStart(2,"0") +
-  String(d.getDate()).padStart(2,"0");
- const random = Math.random().toString(36).substring(2,7).toUpperCase();
- return "VX" + date + random;
-}
+let currentUser=null;
+let currentRoom=null;
+let roomRef=null;
+let roomListener=null;
+let isAdmin=false;
+let latestRoom=null;
+
+/* HELPERS */
 
 function todayKey(){
- const d = new Date();
- return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
-function showMessage(t){
- document.getElementById("message").textContent=t;
+function dailyCode(){
+ const d=new Date();
+ const date=d.getFullYear()+
+ String(d.getMonth()+1).padStart(2,"0")+
+ String(d.getDate()).padStart(2,"0");
+
+ return "VX"+date+
+ Math.random().toString(36).substring(2,7).toUpperCase();
 }
+
+function showMessage(message){
+ document.getElementById("message").textContent=message;
+}
+
+function safeText(element,text){
+ element.textContent=text==null?"":String(text);
+}
+
+async function loginUser(){
+ if(!auth.currentUser){
+  await auth.signInAnonymously();
+ }
+ currentUser=auth.currentUser;
+}
+
+/* CREATE ROOM */
 
 async function createRoom(){
  const name=document.getElementById("displayName").value.trim();
  const team=document.getElementById("team").value;
+ const role=document.getElementById("role").value;
 
- if(!name){showMessage("Enter your name first.");return;}
+ if(!name){
+  showMessage("Enter your name.");
+  return;
+ }
 
  try{
-  await auth.signInAnonymously();
-  currentUser=auth.currentUser;
+  await loginUser();
 
   const code=dailyCode();
   const ref=db.ref("rooms/"+code);
 
-  await ref.set({
+  const roomData={
    code:code,
    date:todayKey(),
    admin:currentUser.uid,
    status:"waiting",
    createdAt:firebase.database.ServerValue.TIMESTAMP,
-   members:{
-    [currentUser.uid]:{
-     name:name,
-     team:team,
-     online:true,
-     joinedAt:firebase.database.ServerValue.TIMESTAMP
-    }
+   members:{},
+   game:{
+    started:false,
+    innings:1,
+    runs:0,
+    wickets:0,
+    balls:0,
+    maxBalls:30,
+    target:null,
+    picks:{},
+    lastBall:null,
+    message:"Waiting for match to start."
    }
-  });
+  };
+
+  roomData.members[currentUser.uid]={
+   name:name,
+   team:team,
+   role:role,
+   online:true,
+   joinedAt:firebase.database.ServerValue.TIMESTAMP
+  };
+
+  await ref.set(roomData);
 
   enterRoom(code,name,team,true);
+
  }catch(e){
   showMessage("Could not create room: "+e.message);
  }
 }
 
+/* JOIN ROOM */
+
 async function joinRoom(){
  const name=document.getElementById("displayName").value.trim();
  const code=document.getElementById("joinCode").value.trim().toUpperCase();
  const team=document.getElementById("team").value;
+ const role=document.getElementById("role").value;
 
- if(!name||!code){showMessage("Enter your name and room code.");return;}
+ if(!name||!code){
+  showMessage("Enter your name and room code.");
+  return;
+ }
 
  try{
-  await auth.signInAnonymously();
-  currentUser=auth.currentUser;
+  await loginUser();
 
   const ref=db.ref("rooms/"+code);
   const snap=await ref.once("value");
 
-  if(!snap.exists()){showMessage("Room not found.");return;}
+  if(!snap.exists()){
+   showMessage("Room not found.");
+   return;
+  }
 
   const data=snap.val();
 
   if(data.date!==todayKey()){
-   showMessage("This room code has expired.");
+   showMessage("Room code expired.");
+   return;
+  }
+
+  const members=data.members||{};
+
+  if(!members[currentUser.uid]&&Object.keys(members).length>=30){
+   showMessage("Room is full. Maximum 30 members.");
    return;
   }
 
   await ref.child("members/"+currentUser.uid).set({
    name:name,
    team:team,
+   role:role,
    online:true,
    joinedAt:firebase.database.ServerValue.TIMESTAMP
   });
 
   enterRoom(code,name,team,data.admin===currentUser.uid);
+
  }catch(e){
-  showMessage("Could not join: "+e.message);
+  showMessage("Could not join room: "+e.message);
  }
 }
+
+/* ENTER ROOM */
 
 function enterRoom(code,name,team,admin){
  currentRoom=code;
@@ -263,61 +411,51 @@ function enterRoom(code,name,team,admin){
 
  document.getElementById("login").classList.add("hidden");
  document.getElementById("room").classList.remove("hidden");
- document.getElementById("roomCode").textContent=code;
- document.getElementById("myName").textContent=name;
- document.getElementById("myTeam").textContent=team;
+
+ safeText(document.getElementById("roomCode"),code);
+ safeText(document.getElementById("myName"),name);
+ safeText(document.getElementById("myTeam"),team);
 
  document.getElementById("adminPanel").classList.toggle("hidden",!admin);
 
  const memberRef=roomRef.child("members/"+currentUser.uid);
+
  memberRef.child("online").set(true);
- memberRef.child("online").onDisconnect().update({online:false});
+ memberRef.child("online").onDisconnect().set(false);
+
+ renderSquads();
 
  roomListener=snapshot=>{
-  const data=snapshot.val();
-  if(!data)return;
+  latestRoom=snapshot.val();
+  if(!latestRoom)return;
 
-  renderMembers(data.members||{});
-  document.getElementById("matchStatus").textContent=
-   data.status==="started"?"🟢 Match Started":
-   data.status==="ended"?"🔴 Match Ended":
-   "Waiting for admin to start";
+  renderMembers(latestRoom.members||{});
+  renderGame(latestRoom);
+  renderPlayerSelectors(latestRoom.members||{});
 
-  if(isAdmin)renderPhones(data.phones||{});
+  if(isAdmin){
+   renderAdminMembers(latestRoom.members||{});
+  }
  };
 
  roomRef.on("value",roomListener);
- renderSquads();
 }
 
-function renderMembers(members){
- const box=document.getElementById("members");
- box.innerHTML="";
- let count=0;
-
- Object.values(members).forEach(p=>{
-  if(p.online)count++;
-  const div=document.createElement("div");
-  div.className="player";
-  const left=document.createElement("span");
-  left.textContent=p.name+" ("+p.team+")";
-  const right=document.createElement("span");
-  right.textContent=p.online?"🟢 Online":"⚫ Offline";
-  box.append(left,right);
-  box.appendChild(div);
- });
-
- document.getElementById("onlineCount").textContent=count;
-}
+/* SQUAD DISPLAY */
 
 function renderSquads(){
  for(const team of ["CSK","RCB"]){
-  const box=document.getElementById(team==="CSK"?"cskList":"rcbList");
+  const box=document.getElementById(
+   team==="CSK"?"cskList":"rcbList"
+  );
+
   box.innerHTML="";
+
   Object.entries(squads[team]).forEach(([group,players])=>{
    const heading=document.createElement("h3");
    heading.textContent=group;
    box.appendChild(heading);
+
    players.forEach(player=>{
     const div=document.createElement("div");
     div.className="player";
@@ -328,75 +466,380 @@ function renderSquads(){
  }
 }
 
-async function savePhone(){
- if(!isAdmin)return;
+/* ROOM MEMBERS */
 
- const name=document.getElementById("phonePlayer").value.trim();
- const number=document.getElementById("phoneNumber").value.trim();
-
- if(!name||!number)return alert("Enter player name and phone number.");
-
- await roomRef.child("phones/"+encodeURIComponent(name)).set({
-  name:name,
-  number:number
- });
-
- document.getElementById("phonePlayer").value="";
- document.getElementById("phoneNumber").value="";
-}
-
-function renderPhones(phones){
- const box=document.getElementById("phoneList");
+function renderMembers(members){
+ const box=document.getElementById("members");
  box.innerHTML="";
 
- Object.entries(phones).forEach(([key,p])=>{
+ let online=0;
+
+ Object.values(members).forEach(p=>{
+  if(p.online)online++;
+
   const div=document.createElement("div");
   div.className="player";
 
-  const label=document.createElement("span");
-  label.textContent=p.name+" : "+p.number;
+  const left=document.createElement("span");
+  left.textContent=p.name+" ("+p.team+")";
 
-  const del=document.createElement("button");
-  del.textContent="Delete";
-  del.onclick=()=>roomRef.child("phones/"+key).remove();
+  const right=document.createElement("span");
+  right.textContent=p.online?"🟢 Online":"⚫ Offline";
 
-  div.append(label,del);
+  div.append(left,right);
+  box.appendChild(div);
+ });
+
+ safeText(document.getElementById("onlineCount"),online);
+}
+
+/* ADMIN PLAYER SELECTION */
+
+function renderPlayerSelectors(members){
+ if(!isAdmin)return;
+
+ const batting=document.getElementById("battingSelect");
+ const bowling=document.getElementById("bowlingSelect");
+
+ const oldBat=batting.value;
+ const oldBowl=bowling.value;
+
+ batting.innerHTML="";
+ bowling.innerHTML="";
+
+ Object.entries(members).forEach(([uid,p])=>{
+  if(p.role!=="player")return;
+
+  const a=document.createElement("option");
+  a.value=uid;
+  a.textContent=p.name+" ("+p.team+")";
+
+  const b=a.cloneNode(true);
+
+  batting.appendChild(a);
+  bowling.appendChild(b);
+ });
+
+ if([...batting.options].some(o=>o.value===oldBat))batting.value=oldBat;
+ if([...bowling.options].some(o=>o.value===oldBowl))bowling.value=oldBowl;
+}
+
+function renderAdminMembers(members){
+ const box=document.getElementById("adminMembers");
+ box.innerHTML="";
+
+ Object.values(members).forEach(p=>{
+  const div=document.createElement("div");
+  div.className="player";
+  div.textContent=p.name+" | "+p.team+" | "+
+   (p.role||"player")+" | "+(p.online?"Online":"Offline");
   box.appendChild(div);
  });
 }
 
+/* START MATCH */
+
 async function startMatch(){
- if(!isAdmin)return;
+ if(!isAdmin||!roomRef)return;
 
- const snap=await roomRef.child("members").once("value");
- const members=snap.val()||{};
- const online=Object.values(members).filter(p=>p.online);
+ const batUid=document.getElementById("battingSelect").value;
+ const bowlUid=document.getElementById("bowlingSelect").value;
+ const overs=parseInt(document.getElementById("oversLimit").value,10);
 
- if(online.length<2){
-  alert("At least two players must be online.");
+ if(!batUid||!bowlUid||batUid===bowlUid){
+  alert("Select two different active players.");
   return;
  }
+
+ if(!Number.isInteger(overs)||overs<1||overs>50){
+  alert("Choose between 1 and 50 overs.");
+  return;
+ }
+
+ const snap=await roomRef.once("value");
+ const room=snap.val();
+
+ if(!room)return;
+
+ const members=room.members||{};
+ const all=Object.values(members);
+
+ if(all.length<2){
+  alert("At least two members are required.");
+  return;
+ }
+
+ if(all.some(p=>!p.online)){
+  alert("All registered room members must be online first.");
+  return;
+ }
+
+ const bat=members[batUid];
+ const bowl=members[bowlUid];
+
+ if(!bat||!bowl||bat.role!=="player"||bowl.role!=="player"){
+  alert("Select registered players, not spectators.");
+  return;
+ }
+
+ if(bat.team===bowl.team){
+  alert("Choose players from opposite teams.");
+  return;
+ }
+
+ await roomRef.child("game").set({
+  started:true,
+  innings:1,
+  runs:0,
+  wickets:0,
+  balls:0,
+  maxBalls:overs*6,
+  target:null,
+  firstScore:null,
+  firstTeam:null,
+  battingUid:batUid,
+  bowlingUid:bowlUid,
+  battingTeam:bat.team,
+  bowlingTeam:bowl.team,
+  picks:{},
+  lastBall:null,
+  message:"First innings started."
+ });
 
  await roomRef.update({status:"started"});
 }
 
-async function endMatch(){
- if(!isAdmin)return;
- await roomRef.update({status:"ended"});
+/* GAME DISPLAY */
+
+function renderGame(room){
+ const g=room.game||{};
+
+ safeText(document.getElementById("score"),
+  (g.runs||0)+" / "+(g.wickets||0));
+
+ const balls=g.balls||0;
+ safeText(document.getElementById("overs"),
+  Math.floor(balls/6)+"."+(balls%6)+" overs");
+
+ safeText(document.getElementById("inningsInfo"),
+  g.started?"Innings "+g.innings:"Waiting for match");
+
+ safeText(document.getElementById("targetInfo"),
+  g.target?"Target: "+g.target:"");
+
+ safeText(document.getElementById("gameMessage"),
+  g.message||"");
+
+ const members=room.members||{};
+ const bat=members[g.battingUid];
+ const bowl=members[g.bowlingUid];
+
+ safeText(document.getElementById("battingInfo"),
+  "🏏 Batting: "+(bat?bat.name+" ("+bat.team+")":"Not selected"));
+
+ safeText(document.getElementById("bowlingInfo"),
+  "🎯 Bowling: "+(bowl?bowl.name+" ("+bowl.team+")":"Not selected"));
+
+ const last=g.lastBall;
+ safeText(document.getElementById("lastBall"),
+  last?last.message:"Waiting for the first ball");
+
+ const buttons=document.querySelectorAll("#numberButtons button");
+
+ const canPlay=
+  g.started&&room.status==="started"&&
+  (currentUser.uid===g.battingUid||currentUser.uid===g.bowlingUid);
+
+ const picks=g.picks||{};
+ const alreadyPicked=!!picks[currentUser.uid];
+
+ buttons.forEach(button=>{
+  button.disabled=!canPlay||alreadyPicked;
+ });
+
+ const turn=document.getElementById("turnMessage");
+
+ if(!g.started){
+  turn.textContent="Waiting for admin to start.";
+ }else if(!canPlay){
+  turn.textContent="👀 You are watching this match.";
+ }else if(alreadyPicked){
+  turn.textContent="Your number is submitted. Waiting for the other player.";
+ }else if(currentUser.uid===g.battingUid){
+  turn.textContent="🏏 Your turn to BAT. Select a number!";
+ }else{
+  turn.textContent="🎯 Your turn to BOWL. Select a number!";
+ }
+
+ if(room.status==="ended"){
+  turn.textContent="Match ended.";
+  buttons.forEach(b=>b.disabled=true);
+ }
 }
 
-function openWhatsAppGroup(){
+/* SELECT NUMBER */
+
+async function pickNumber(number){
+ if(!roomRef||!currentUser||!latestRoom)return;
+
+ const g=latestRoom.game||{};
+
+ if(!g.started||latestRoom.status!=="started"){
+  alert("The match has not started.");
+  return;
+ }
+
+ const uid=currentUser.uid;
+
+ if(uid!==g.battingUid&&uid!==g.bowlingUid){
+  alert("Only the two active players can play.");
+  return;
+ }
+
+ if(g.picks&&g.picks[uid]!=null){
+  alert("You already selected your number.");
+  return;
+ }
+
+ try{
+  await roomRef.child("game/picks/"+uid).set(number);
+  await resolveBall();
+ }catch(e){
+  alert("Could not submit number: "+e.message);
+ }
+}
+
+/* RESOLVE BOTH NUMBERS */
+
+async function resolveBall(){
+ const result=await roomRef.transaction(room=>{
+  if(!room||!room.game)return room;
+
+  const g=room.game;
+
+  if(!g.started||room.status!=="started")return room;
+
+  const picks=g.picks||{};
+  const batUid=g.battingUid;
+  const bowlUid=g.bowlingUid;
+
+  const batNumber=picks[batUid];
+  const bowlNumber=picks[bowlUid];
+
+  if(batNumber==null||bowlNumber==null)return room;
+
+  if(!Number.isInteger(batNumber)||!Number.isInteger(bowlNumber))return room;
+
+  let runs=0;
+  let wicket=false;
+  let message="";
+
+  if(batNumber===bowlNumber){
+   wicket=true;
+   g.wickets=(g.wickets||0)+1;
+   message="OUT! Both selected "+batNumber+".";
+  }else{
+   runs=batNumber;
+   g.runs=(g.runs||0)+runs;
+   message=runs+" RUNS! Batting number: "+batNumber+
+    ", bowling number: "+bowlNumber+".";
+  }
+
+  g.balls=(g.balls||0)+1;
+  g.lastBall={message:message};
+  g.picks={};
+
+  const inningsFinished=
+   g.wickets>=10||g.balls>=g.maxBalls;
+
+  if(g.innings===1&&inningsFinished){
+   g.firstScore=g.runs;
+   g.firstTeam=g.battingTeam;
+   g.target=g.firstScore+1;
+
+   const oldBat=g.battingUid;
+   const oldBowl=g.bowlingUid;
+
+   const oldBatTeam=g.battingTeam;
+   const oldBowlTeam=g.bowlingTeam;
+
+   g.battingUid=oldBowl;
+   g.bowlingUid=oldBat;
+
+   g.battingTeam=oldBowlTeam;
+   g.bowlingTeam=oldBatTeam;
+
+   g.innings=2;
+   g.runs=0;
+   g.wickets=0;
+   g.balls=0;
+   g.picks={};
+   g.message="First innings finished! Second innings started. Target: "+g.target;
+  }
+  else if(g.innings===2){
+   if(g.runs>=g.target){
+    g.started=false;
+    room.status="ended";
+    g.winner=g.battingTeam;
+    g.message="🏆 "+g.winner+" WON THE MATCH!";
+   }
+   else if(inningsFinished){
+    g.started=false;
+    room.status="ended";
+
+    if(g.firstScore>g.runs){
+     g.winner=g.firstTeam;
+     g.message="🏆 "+g.winner+" WON THE MATCH!";
+    }else if(g.firstScore===g.runs){
+     g.winner="Tie";
+     g.message="Match tied!";
+    }else{
+     g.winner=g.battingTeam;
+     g.message="🏆 "+g.winner+" WON THE MATCH!";
+    }
+   }
+  }
+
+  return room;
+ });
+
+ if(!result.committed){
+  console.log("No ball update was needed.");
+ }
+}
+
+/* END MATCH */
+
+async function endMatch(){
+ if(!isAdmin||!roomRef)return;
+
+ if(!confirm("End this match?"))return;
+
+ await roomRef.update({status:"ended"});
+ await roomRef.child("game/started").set(false);
+ await roomRef.child("game/message").set("Match ended by admin.");
+}
+
+/* WHATSAPP */
+
+function openWhatsApp(){
  window.open(WHATSAPP_GROUP,"_blank","noopener,noreferrer");
 }
 
+/* LEAVE ROOM */
+
 async function leaveRoom(){
- if(roomRef&&currentUser){
-  await roomRef.child("members/"+currentUser.uid+"/online").set(false);
+ if(!roomRef||!currentUser)return;
+
+ try{
   roomRef.off("value",roomListener);
+  await roomRef.child("members/"+currentUser.uid+"/online").set(false);
+ }catch(e){
+  console.log(e);
  }
+
  location.reload();
 }
 </script>
 </body>
 </html>
-
